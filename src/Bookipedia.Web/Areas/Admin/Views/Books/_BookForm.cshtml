@@ -1,0 +1,107 @@
+@model BookFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label fw-semibold"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger small"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Author" class="form-label fw-semibold"></label>
+                <input asp-for="Author" class="form-control" />
+                <span asp-validation-for="Author" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="CategoryId" class="form-label fw-semibold"></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Choose a category</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4 mb-3">
+                <label asp-for="Price" class="form-label fw-semibold"></label>
+                <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Price" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="ListPrice" class="form-label fw-semibold"></label>
+                <input asp-for="ListPrice" class="form-control" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="ListPrice" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="StockQuantity" class="form-label fw-semibold"></label>
+                <input asp-for="StockQuantity" class="form-control" type="number" min="0" />
+                <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ShortDescription" class="form-label fw-semibold"></label>
+            <input asp-for="ShortDescription" class="form-control" />
+            <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label fw-semibold"></label>
+            <textarea asp-for="Description" class="form-control" rows="6"></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-4 mb-3">
+                <label asp-for="Language" class="form-label fw-semibold"></label>
+                <input asp-for="Language" class="form-control" />
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="PageCount" class="form-label fw-semibold"></label>
+                <input asp-for="PageCount" class="form-control" type="number" min="1" />
+            </div>
+            <div class="col-sm-4 mb-3">
+                <label asp-for="PublishedOn" class="form-label fw-semibold"></label>
+                <input asp-for="PublishedOn" class="form-control" type="date" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Publisher" class="form-label fw-semibold"></label>
+                <input asp-for="Publisher" class="form-control" />
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Isbn" class="form-label fw-semibold"></label>
+                <input asp-for="Isbn" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsBestseller" class="form-check-input" />
+            <label asp-for="IsBestseller" class="form-check-label"></label>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="CoverImage" class="form-label fw-semibold"></label>
+            <input asp-for="CoverImage" class="form-control" type="file" accept=".jpg,.jpeg,.png,.webp" />
+            <span asp-validation-for="CoverImage" class="text-danger small"></span>
+            <p class="form-text">JPG, PNG or WebP, up to 2 MB.</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.CoverImagePath))
+        {
+            <img src="@Model.CoverImagePath" alt="Current cover" style="width: 100%; max-width: 220px; border-radius: 10px;" />
+        }
+    </div>
+</div>

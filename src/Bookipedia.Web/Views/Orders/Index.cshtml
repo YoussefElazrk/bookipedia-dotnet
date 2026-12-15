@@ -1,0 +1,49 @@
+@inject StoreSettings Store
+@model OrdersListViewModel
+@{
+    ViewData["Title"] = "My orders";
+    ViewData["MainClass"] = "bp-shell px-3";
+}
+
+<h2 class="mt-5 mb-4 fw-bold">My orders</h2>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="text-center py-5">
+        <i class="bi bi-receipt text-muted" style="font-size: 3rem; opacity: .4;"></i>
+        <p class="mt-3">You have not placed an order yet.</p>
+        <a class="btn btn-success mt-2 px-4" href="@Url.Action("Index", "Books")">Browse books</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Placed</th>
+                    <th scope="col">Items</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr>
+                        <td class="fw-semibold">@order.OrderNumber</td>
+                        <td>@order.PlacedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>@order.Items.Sum(i => i.Quantity)</td>
+                        <td><span class="badge bg-secondary">@order.Status</span></td>
+                        <td class="text-end">@Store.FormatPrice(order.Total)</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-success" href="@Url.Action("Details", "Orders", new { id = order.Id })">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

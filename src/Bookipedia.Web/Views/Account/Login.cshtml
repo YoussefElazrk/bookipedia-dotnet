@@ -1,0 +1,46 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    ViewData["Theme"] = "login";
+}
+
+<div class="bp-auth-wrap">
+    <div class="bp-auth-card">
+        <div class="bp-auth-toggle mb-4">
+            <a href="@Url.Action("Login", "Account", new { returnUrl = Model.ReturnUrl })" style="flex:1; text-decoration:none;">
+                <button type="button" class="is-active" style="width:100%">Login</button>
+            </a>
+            <a href="@Url.Action("Register", "Account")" style="flex:1; text-decoration:none;">
+                <button type="button" style="width:100%">Register</button>
+            </a>
+        </div>
+
+        <form method="post" asp-controller="Account" asp-action="Login">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small text-center"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="username" placeholder="reader@example.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="********" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small"></label>
+            </div>
+
+            <button type="submit" class="bp-btn-signin mb-3">Sign in</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

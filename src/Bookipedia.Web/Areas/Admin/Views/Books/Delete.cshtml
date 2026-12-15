@@ -1,0 +1,31 @@
+@inject StoreSettings Store
+@model Book
+@{
+    ViewData["Title"] = "Delete book";
+    var orderCount = (int)(ViewData["OrderCount"] ?? 0);
+}
+
+<h1 class="h4 fw-bold mb-3">Delete “@Model.Title”?</h1>
+
+<div class="card border-0 shadow-sm p-4" style="max-width: 640px;">
+    <div class="d-flex gap-3 mb-3">
+        <img src="@Model.CoverImagePath" alt="" style="width: 90px; height: 130px; object-fit: cover; border-radius: 8px;" />
+        <div>
+            <p class="mb-1 fw-semibold">@Model.Title</p>
+            <p class="mb-1 text-muted small">@Model.Author</p>
+            <p class="mb-0 text-muted small">@Store.FormatPrice(Model.Price) · stock @Model.StockQuantity</p>
+        </div>
+    </div>
+
+    @if (orderCount > 0)
+    {
+        <div class="alert alert-warning py-2 small mb-3">
+            This book appears on @orderCount order line(s). Deleting it would rewrite order history, so the store blocks it.
+        </div>
+    }
+
+    <form method="post" asp-action="DeleteConfirmed" asp-route-id="@Model.Id" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger px-4" @(orderCount > 0 ? "disabled" : null)>Delete book</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Books", new { area = "Admin" })">Cancel</a>
+    </form>
+</div>

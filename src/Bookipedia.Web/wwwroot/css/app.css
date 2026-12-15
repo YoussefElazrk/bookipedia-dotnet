@@ -1,0 +1,125 @@
+/* Bookipedia — additions for the pages that did not exist in the PHP version
+   (checkout, orders, admin) plus small fixes. The Figma styles live untouched
+   in bookipedia.css. */
+
+.bp-cart-thumb {
+    width: 80px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-right: 15px;
+}
+
+.bp-pagination-figma .bp-pag-btn i {
+    font-size: 20px;
+    color: var(--bp-green);
+}
+
+.bp-pagination-figma .bp-pag-btn.is-disabled {
+    opacity: .45;
+}
+
+.bp-price-row .was {
+    color: #9a9a95;
+    text-decoration: line-through;
+    margin-left: 10px;
+    font-size: 16px;
+}
+
+.bp-discount-badge {
+    margin-left: 10px;
+    background: var(--bp-red-sale);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.bp-stock {
+    margin: 6px 0 18px;
+    font-size: 15px;
+}
+
+.bp-prose {
+    white-space: pre-line;
+    line-height: 1.7;
+}
+
+.bp-footer-author {
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+
+.bp-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f1f1f;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    z-index: 2000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+}
+
+/* ----- Admin ----- */
+.admin-body {
+    background: #f2f3ef;
+    min-height: 100vh;
+    font-family: 'Inter', sans-serif;
+}
+
+.admin-bar {
+    background: #1f2a22;
+    color: #fff;
+}
+
+.admin-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+}
+
+.admin-brand {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 17px;
+}
+
+.admin-brand span {
+    font-weight: 400;
+    opacity: .6;
+    font-size: 13px;
+    margin-left: 4px;
+}
+
+.admin-nav {
+    display: flex;
+    gap: 18px;
+    flex-grow: 1;
+}
+
+.admin-nav a {
+    color: rgba(255, 255, 255, .8);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.admin-nav a:hover {
+    color: #fff;
+}
+
+.admin-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+}

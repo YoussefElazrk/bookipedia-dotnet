@@ -1,0 +1,21 @@
+@inject StoreSettings Store
+@model BookCardViewModel
+@{
+    var book = Model.Book;
+    var detailsUrl = Url.Action("Details", "Books", new { id = book.Id });
+}
+<div class="bp-book-card @Model.ExtraClass">
+    @if (Model.ShowBestsellerPill)
+    {
+        <div class="bp-bestseller-pill @Model.PillClass">BEST SELLER</div>
+    }
+    <a href="@detailsUrl" class="cover">
+        <img src="@book.CoverImagePath" alt="@book.Title" />
+    </a>
+    <a href="@detailsUrl" class="ttl">@book.Title</a>
+    <span class="author">@book.Author</span>
+    <span class="price">@Store.FormatPrice(book.Price)</span>
+    <button class="bp-btn-add" type="button" data-add-to-cart="@book.Id">
+        Add to cart <img src="~/img/figma/icon-cart1.png" alt="" />
+    </button>
+</div>

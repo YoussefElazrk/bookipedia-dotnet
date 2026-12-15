@@ -1,0 +1,110 @@
+@inject StoreSettings Store
+@model BookDetailsViewModel
+@{
+    var book = Model.Book;
+    ViewData["Title"] = book.Title;
+    ViewData["NavKey"] = "book-details";
+
+    var details = new List<string>();
+    if (!string.IsNullOrWhiteSpace(book.Category?.Name)) { details.Add(book.Category!.Name); }
+    if (!string.IsNullOrWhiteSpace(book.Language)) { details.Add(book.Language!); }
+    if (book.PageCount.HasValue) { details.Add($"{book.PageCount} pages"); }
+    if (book.PublishedOn.HasValue) { details.Add($"Publication: {book.PublishedOn:yyyy-MM-dd}"); }
+    if (!string.IsNullOrWhiteSpace(book.Publisher)) { details.Add(book.Publisher!); }
+}
+
+<div id="bpBookRoot">
+    <div class="bp-detail-shell">
+        <div class="bp-detail-card">
+            @if (book.IsBestseller)
+            {
+                <div class="px-5 pt-4"><span class="bp-best-tag">BEST SELLER</span></div>
+            }
+
+            <div class="bp-detail-grid">
+                <div class="bp-cover-wrap">
+                    <div class="bp-cover">
+                        <img src="@book.CoverImagePath" alt="@book.Title" />
+                    </div>
+                </div>
+
+                <div class="bp-detail-info">
+                    <h1>@book.Title</h1>
+                    <div class="bp-byline">
+                        <span class="lbl">By: </span>
+                        <span class="name">@book.Author.ToUpperInvariant()</span>
+                    </div>
+
+                    <div class="bp-price-row">
+                        <span class="now">@Store.FormatPrice(book.Price)</span>
+                        @if (book.DiscountPercent > 0 && book.ListPrice.HasValue)
+                        {
+                            <span class="was">@Store.FormatPrice(book.ListPrice.Value)</span>
+                            <span class="bp-discount-badge">@book.DiscountPercent.ToString("0")% off</span>
+                        }
+                    </div>
+
+                    <p class="bp-short">@book.ShortDescription</p>
+
+                    <p class="bp-stock">
+                        @if (book.StockQuantity > 0)
+                        {
+                            <span class="text-success"><i class="bi bi-check-circle"></i> In stock</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger"><i class="bi bi-x-circle"></i> Out of stock</span>
+                        }
+                    </p>
+
+                    <div class="bp-detail-actions">
+                        <div class="bp-qty">
+                            <button type="button" data-bp-dec aria-label="Decrease quantity">-</button>
+                            <button type="button" class="mid" disabled><span id="bpQtyLbl">1</span></button>
+                            <button type="button" data-bp-inc aria-label="Increase quantity">+</button>
+                        </div>
+                        <button type="button" class="bp-btn-add-cart-lg" id="bpDetailAdd" data-id="@book.Id" @(book.StockQuantity <= 0 ? "disabled" : null)>
+                            Add to cart
+                        </button>
+                    </div>
+
+                    <div class="bp-wishlist-container mt-3">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form method="post" asp-controller="Wishlist" asp-action="Toggle" asp-route-bookId="@book.Id">
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                <button type="submit" class="bp-wishlist-toggle">
+                                    <i class="bi @(Model.IsInWishlist ? "bi-heart-fill text-danger" : "bi-heart") bp-wish-icon"></i>
+                                    <span class="bp-wish-text">@(Model.IsInWishlist ? "Remove from wishlist" : "Add to wishlist")</span>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="bp-wishlist-toggle" href="@Url.Action("Login", "Account", new { returnUrl = Context.Request.Path })">
+                                <i class="bi bi-heart bp-wish-icon"></i>
+                                <span class="bp-wish-text">Add to wishlist</span>
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="bp-tabs-section px-5 pb-5">
+                <div class="bp-tabs">
+                    <div class="bp-tabs-row border-bottom pb-2" style="border-color:#eaeaea;">
+                        <button type="button" class="bp-tab is-active" data-bp-tab="description">Description</button>
+                        <button type="button" class="bp-tab" data-bp-tab="details">Details</button>
+                    </div>
+                </div>
+
+                <div class="bp-tab-panel mt-4">
+                    <div id="tab-content-description" class="bp-prose">@book.Description</div>
+                    <div id="tab-content-details" class="bp-prose" style="display: none;">
+                        @(details.Count > 0 ? string.Join(" · ", details) : "No extra details available for this book.")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

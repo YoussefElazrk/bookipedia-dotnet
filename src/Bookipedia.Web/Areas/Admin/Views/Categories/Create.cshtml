@@ -1,0 +1,31 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "New category";
+}
+
+<h1 class="h4 fw-bold mb-3">New category</h1>
+
+<form method="post" asp-action="Create" class="card border-0 shadow-sm p-4" style="max-width: 520px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label fw-semibold"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Slug" class="form-label fw-semibold"></label>
+        <input asp-for="Slug" class="form-control" placeholder="self-help" />
+        <span asp-validation-for="Slug" class="text-danger small"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success px-4">Save</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Categories", new { area = "Admin" })">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

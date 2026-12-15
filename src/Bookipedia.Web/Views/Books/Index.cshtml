@@ -1,0 +1,76 @@
+@model CatalogViewModel
+@{
+    ViewData["Title"] = "All Books";
+    ViewData["NavKey"] = "all-books";
+    ViewData["HtmlClass"] = "bp-all-books-html";
+    ViewData["MainClass"] = "bp-ab-main";
+}
+
+<div id="bpAllBooksHeading" class="bp-page-title">
+    <span class="t1">All Books </span>
+    <span class="t2">(showing @Model.FirstItemNumber-@Model.LastItemNumber out of @Model.TotalCount results)</span>
+</div>
+
+@if (Model.IsSearching)
+{
+    <div class="bp-shell" style="padding: 0 16px 8px;">
+        <p class="mb-0 text-muted">
+            Results for <strong>@Model.Search</strong>.
+            <a href="@Url.Action("Index", "Books")">Clear search</a>
+        </p>
+    </div>
+}
+
+<section class="bp-books-panel">
+    <div id="bpAllBooksGrid" class="bp-books-grid">
+        @foreach (var book in Model.Books)
+        {
+            <partial name="_BookCard" model="new BookCardViewModel(book, book.IsBestseller)" />
+        }
+    </div>
+
+    @if (Model.TotalCount == 0)
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 3rem; opacity: .4;"></i>
+            <p class="mt-3 mb-0">No books matched that search.</p>
+            <a class="btn btn-success mt-3 px-4" href="@Url.Action("Index", "Books")">See the whole catalogue</a>
+        </div>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="bp-pagination-figma" aria-label="Pagination">
+            @if (Model.HasPrevious)
+            {
+                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" aria-label="Previous page">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+            else
+            {
+                <span class="bp-pag-btn is-disabled" aria-disabled="true">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
+            }
+
+            <span class="page-num">@Model.Page</span>
+
+            @if (Model.HasNext)
+            {
+                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" aria-label="Next page">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+            else
+            {
+                <span class="bp-pag-btn is-disabled" aria-disabled="true">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+            }
+        </nav>
+    }
+
+    <div class="bp-books-deco-feather"><img id="bpAbFeatherImg" src="~/img/figma/allbooks-feather.png" alt="" /></div>
+    <div class="bp-books-deco-sketch"><img id="bpAbSketchImg" src="~/img/figma/allbooks-sketch-book.png" alt="" /></div>
+</section>

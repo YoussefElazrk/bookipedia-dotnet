@@ -1,0 +1,27 @@
+@model BestSellersViewModel
+@{
+    ViewData["Title"] = "Best Sellers";
+    ViewData["NavKey"] = "best-sellers";
+    ViewData["MainClass"] = "pb-5";
+}
+
+<div class="bp-page-title">
+    <span class="t1">Best Sellers</span>
+    <span class="t2" id="bpBestTitle">Our top performing titles, curated for your reading journey</span>
+</div>
+
+<section class="bp-books-panel">
+    <div id="bpBestGrid" class="bp-books-grid">
+        @for (var i = 0; i < Model.Books.Count; i++)
+        {
+            var pillClass = i switch
+            {
+                0 => "pill-first",
+                1 => "pill-second",
+                2 => "pill-third",
+                _ => null
+            };
+            <partial name="_BookCard" model="new BookCardViewModel(Model.Books[i], true, pillClass)" />
+        }
+    </div>
+</section>

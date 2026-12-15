@@ -1,0 +1,73 @@
+@{
+    var navKey = ViewData["NavKey"] as string ?? string.Empty;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var searchTerm = Context.Request.Query["search"].ToString();
+    var accountUrl = isSignedIn ? Url.Action("Profile", "Account")! : Url.Action("Login", "Account")!;
+    var wishlistUrl = isSignedIn ? Url.Action("Index", "Wishlist")! : Url.Action("Login", "Account", new { returnUrl = "/wishlist" })!;
+    var cartUrl = isSignedIn ? Url.Action("Index", "Cart")! : Url.Action("Login", "Account", new { returnUrl = "/cart" })!;
+}
+<header class="bp-header">
+    <div class="bp-header-inner">
+        <a class="bp-logo" href="@Url.Action("Index", "Home")">
+            <img id="bpHeaderLogoImg" src="~/img/figma/logo-header-home.png" width="188" height="46" alt="Bookipedia" />
+        </a>
+
+        <nav class="bp-nav" aria-label="Primary">
+            <a class="bp-nav-link @(navKey == "home" ? "is-active" : null)" data-bp-nav="home" href="@Url.Action("Index", "Home")">Home</a>
+            <a class="bp-nav-link @(navKey == "all-books" ? "is-active" : null)" data-bp-nav="all-books" href="@Url.Action("Index", "Books")">All Books</a>
+            <a class="bp-nav-link @(navKey == "best-sellers" ? "is-active" : null)" data-bp-nav="best-sellers" href="@Url.Action("BestSellers", "Books")">Best Sellers</a>
+            <a class="bp-nav-link @(navKey == "about" ? "is-active" : null)" data-bp-nav="about" href="@Url.Action("About", "Home")">About</a>
+        </nav>
+
+        <form class="bp-search-form" id="bpGlobalSearchForm" action="@Url.Action("Index", "Books")" method="get" role="search">
+            <div class="bp-search-inner">
+                <input id="bpHeaderSearch"
+                       name="search"
+                       type="search"
+                       maxlength="120"
+                       autocomplete="off"
+                       aria-label="Search books"
+                       placeholder="search books..."
+                       value="@searchTerm" />
+                <img class="bp-search-glyph" src="~/img/figma/search.png" alt="" />
+            </div>
+        </form>
+
+        <div class="bp-header-actions">
+            <div id="bpUserSlot">
+                @if (isSignedIn)
+                {
+                    <div class="dropdown bp-user-dd">
+                        <button class="bp-icon-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                            <i class="bi bi-person-fill" style="color: var(--bp-green);"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="@accountUrl">Profile</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Orders")">My orders</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="bp-icon-btn" href="@accountUrl" aria-label="Account">
+                        <i class="bi bi-person"></i>
+                    </a>
+                }
+            </div>
+
+            <a class="bp-icon-btn" href="@wishlistUrl" title="Wishlist" aria-label="Wishlist">
+                <i class="bi bi-heart"></i>
+            </a>
+            <a class="bp-icon-btn bp-cart-wrap" href="@cartUrl" title="Cart" aria-label="Cart">
+                <i class="bi bi-cart3"></i>
+                @await Component.InvokeAsync("CartBadge")
+            </a>
+        </div>
+    </div>
+</header>

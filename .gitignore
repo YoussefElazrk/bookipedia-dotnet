@@ -424,3 +424,11 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Bookipedia: local database, uploaded covers, user secrets
+*.db
+*.db-shm
+*.db-wal
+src/Bookipedia.Web/wwwroot/img/books/*
+!src/Bookipedia.Web/wwwroot/img/books/.gitkeep
+appsettings.*.local.json

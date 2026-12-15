@@ -1,0 +1,18 @@
+@model BookFormViewModel
+@{
+    ViewData["Title"] = "Edit book";
+}
+
+<h1 class="h4 fw-bold mb-3">Edit “@Model.Title”</h1>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data" class="card border-0 shadow-sm p-4">
+    <partial name="_BookForm" model="Model" />
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success px-4">Save changes</button>
+        <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Books", new { area = "Admin" })">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,12 @@
+@model int
+@{
+    ViewData["Title"] = Model == 404 ? "Page not found" : $"Error {Model}";
+    var message = Model == 404
+        ? "We could not find that page. The book may have been removed from the catalogue."
+        : "Something went wrong while handling that request.";
+}
+<div class="bp-shell" style="padding: 80px 16px; text-align: center;">
+    <h1 style="font-family: 'Onest', sans-serif; font-weight: 700;">@Model</h1>
+    <p class="text-muted mt-3">@message</p>
+    <a class="btn btn-success mt-3 px-4 py-2" href="@Url.Action("Index", "Books")">Browse the catalogue</a>
+</div>

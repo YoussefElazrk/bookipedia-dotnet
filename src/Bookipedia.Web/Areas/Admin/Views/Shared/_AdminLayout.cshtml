@@ -1,0 +1,52 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var title = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrEmpty(title) ? "Admin" : $"Admin — {title}") · Bookipedia</title>
+    <meta name="csrf-token" content="@csrfToken" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <header class="admin-bar">
+        <div class="admin-bar-inner">
+            <a class="admin-brand" href="@Url.Action("Index", "Home", new { area = "Admin" })">
+                <i class="bi bi-journal-bookmark-fill"></i> Bookipedia <span>admin</span>
+            </a>
+            <nav class="admin-nav">
+                <a href="@Url.Action("Index", "Books", new { area = "Admin" })">Books</a>
+                <a href="@Url.Action("Index", "Categories", new { area = "Admin" })">Categories</a>
+                <a href="@Url.Action("Index", "Orders", new { area = "Admin" })">Orders</a>
+                <a href="@Url.Action("Index", "Home")">View store</a>
+            </nav>
+            <form method="post" asp-controller="Account" asp-action="Logout" asp-area="" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        @if (TempData["AdminMessage"] is string ok)
+        {
+            <div class="alert alert-success py-2">@ok</div>
+        }
+        @if (TempData["AdminError"] is string error)
+        {
+            <div class="alert alert-danger py-2">@error</div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,38 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var title = ViewData["Title"] as string;
+    var htmlClass = ViewData["HtmlClass"] as string;
+    var bodyClass = ViewData["BodyClass"] as string ?? "bp-body";
+    var navKey = ViewData["NavKey"] as string ?? string.Empty;
+    var theme = ViewData["Theme"] as string;
+    var mainClass = ViewData["MainClass"] as string ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="en" class="@htmlClass">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(string.IsNullOrEmpty(title) ? "Bookipedia" : $"Bookipedia — {title}")</title>
+    <meta name="csrf-token" content="@csrfToken" />
+    <link rel="stylesheet" href="~/css/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/bookipedia.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="@bodyClass" data-bp-nav="@navKey" data-bp-theme="@theme">
+    <partial name="_Header" />
+
+    <main class="@mainClass">
+        @RenderBody()
+    </main>
+
+    <partial name="_Footer" />
+
+    <script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

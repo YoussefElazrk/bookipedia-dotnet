@@ -1,0 +1,71 @@
+@inject StoreSettings Store
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <h1 class="h4 fw-bold mb-1">Order @Model.OrderNumber</h1>
+        <p class="text-muted mb-0">@Model.PlacedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") · @Model.ShipToName</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Orders", new { area = "Admin" })">All orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <table class="table align-middle bg-white">
+            <thead>
+                <tr>
+                    <th scope="col">Book</th>
+                    <th scope="col" class="text-end">Unit price</th>
+                    <th scope="col" class="text-center">Qty</th>
+                    <th scope="col" class="text-end">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.TitleSnapshot</td>
+                        <td class="text-end">@Store.FormatPrice(item.UnitPrice)</td>
+                        <td class="text-center">@item.Quantity</td>
+                        <td class="text-end">@Store.FormatPrice(item.LineTotal)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4 mb-3">
+            <h6 class="fw-bold">Summary</h6>
+            <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>@Store.FormatPrice(Model.Subtotal)</span></div>
+            <div class="d-flex justify-content-between mb-1"><span>Shipping</span><span>@(Model.ShippingCost == 0m ? "Free" : Store.FormatPrice(Model.ShippingCost))</span></div>
+            <div class="d-flex justify-content-between fw-bold"><span>Total</span><span>@Store.FormatPrice(Model.Total)</span></div>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 mb-3">
+            <h6 class="fw-bold">Ship to</h6>
+            <p class="mb-0 small">
+                @Model.ShipToName<br />
+                @Model.ShipToAddress<br />
+                @Model.ShipToCity @Model.ShipToPostalCode<br />
+                @Model.ShipToPhone
+            </p>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4">
+            <h6 class="fw-bold">Status</h6>
+            <form method="post" asp-action="UpdateStatus" asp-route-id="@Model.Id" class="d-flex gap-2">
+                <select name="status" class="form-select">
+                    @foreach (var value in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@value" selected="@(Model.Status == value)">@value</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-success">Update</button>
+            </form>
+        </div>
+    </div>
+</div>

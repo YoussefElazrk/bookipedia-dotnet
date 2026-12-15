@@ -1,0 +1,56 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    ViewData["NavKey"] = "home";
+}
+
+<section class="bp-hero-wrap">
+    <div class="bp-hero">
+        <div class="bp-hero-copy">
+            <h1>Discover Your<br /> Next Favorite<span class="accent"> book</span></h1>
+            <p class="lead">Explore a handpicked collection of rich, timeless and inspiring books.</p>
+            <a class="bp-btn-shop" href="@Url.Action("Index", "Books")">
+                Shop now
+                <img src="~/img/figma/arrow-shop.png" alt="" />
+            </a>
+        </div>
+        <div class="bp-hero-photo" aria-hidden="true">
+            <img src="~/img/figma/home-hero-photo.png" alt="" />
+        </div>
+    </div>
+</section>
+
+<section class="bp-features" aria-label="Highlights">
+    <div class="bp-feature">
+        <div class="bp-feature-bg"></div>
+        <img src="~/img/figma/truck.png" alt="" />
+        <h3>Free shipping</h3>
+        <p>Anywhere in the Arab world</p>
+    </div>
+    <div class="bp-feature">
+        <div class="bp-feature-bg"></div>
+        <img src="~/img/figma/shield.png" alt="" />
+        <h3>Secure Payments</h3>
+        <p>100% Secure Checkout</p>
+    </div>
+    <div class="bp-feature">
+        <div class="bp-feature-bg"></div>
+        <img src="~/img/figma/headset.png" alt="" />
+        <h3>24/7 support</h3>
+        <p>We are here to help</p>
+    </div>
+</section>
+
+<section class="bp-home-bs" aria-labelledby="bpHomeBsTitle">
+    <div class="bp-home-bs-head">
+        <h2 id="bpHomeBsTitle">Best sellers</h2>
+        <a href="@Url.Action("BestSellers", "Books")">See all bestsellers</a>
+    </div>
+    <div class="bp-home-bs-scroll" id="bpHomeShelf">
+        @foreach (var book in Model.Bestsellers)
+        {
+            var card = new BookCardViewModel(book, extraClass: "home-scroll");
+            <partial name="_BookCard" model="card" />
+        }
+    </div>
+</section>

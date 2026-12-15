@@ -1,0 +1,78 @@
+@inject StoreSettings Store
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    ViewData["MainClass"] = "bp-shell px-3";
+    var justPlaced = ViewData["JustPlaced"] as bool? == true;
+}
+
+@if (justPlaced)
+{
+    <div class="alert alert-success mt-4">
+        <h4 class="alert-heading fw-bold">Thank you!</h4>
+        <p class="mb-0">Your order <strong>@Model.OrderNumber</strong> is confirmed and the cart has been cleared.</p>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Order @Model.OrderNumber</h2>
+        <p class="text-muted mb-0">Placed @Model.PlacedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm") · <span class="badge bg-secondary">@Model.Status</span></p>
+    </div>
+    <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Orders")">All orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Book</th>
+                        <th scope="col" class="text-end">Price</th>
+                        <th scope="col" class="text-center">Qty</th>
+                        <th scope="col" class="text-end">Line total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (item.Book is not null)
+                                {
+                                    <a class="text-decoration-none" href="@Url.Action("Details", "Books", new { id = item.BookId })">@item.TitleSnapshot</a>
+                                }
+                                else
+                                {
+                                    @item.TitleSnapshot
+                                }
+                            </td>
+                            <td class="text-end">@Store.FormatPrice(item.UnitPrice)</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">@Store.FormatPrice(item.LineTotal)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4" style="background: #f9f9f9;">
+            <h5 class="fw-bold mb-3">Summary</h5>
+            <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span>@Store.FormatPrice(Model.Subtotal)</span></div>
+            <div class="d-flex justify-content-between mb-2"><span>Shipping</span><span>@(Model.ShippingCost == 0m ? "Free" : Store.FormatPrice(Model.ShippingCost))</span></div>
+            <hr />
+            <div class="d-flex justify-content-between"><span class="fw-bold">Total</span><span class="fw-bold">@Store.FormatPrice(Model.Total)</span></div>
+
+            <h6 class="fw-bold mt-4">Shipping to</h6>
+            <p class="mb-0 small">
+                @Model.ShipToName<br />
+                @Model.ShipToAddress<br />
+                @Model.ShipToCity @Model.ShipToPostalCode<br />
+                @Model.ShipToPhone
+            </p>
+        </div>
+    </div>
+</div>

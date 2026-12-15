@@ -1,0 +1,81 @@
+@inject StoreSettings Store
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    ViewData["MainClass"] = "bp-shell mt-5";
+}
+
+<div class="bp-cart-title mb-4">
+    <h2>Checkout</h2>
+    <p>Where should we send your books?</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <form method="post" asp-controller="Cart" asp-action="Checkout" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label fw-semibold"></label>
+                    <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Address" class="form-label fw-semibold"></label>
+                    <input asp-for="Address" class="form-control" autocomplete="street-address" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6 mb-4">
+                        <label asp-for="City" class="form-label fw-semibold"></label>
+                        <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6 mb-4">
+                        <label asp-for="PostalCode" class="form-label fw-semibold"></label>
+                        <input asp-for="PostalCode" class="form-control" autocomplete="postal-code" />
+                        <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-3 rounded-3 fw-bold">Place order</button>
+                <p class="small text-muted mt-3 mb-0">No card is charged: this is a demo storefront.</p>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4" style="background: #f9f9f9;">
+            <h4 class="fw-bold mb-3">Your order</h4>
+            @foreach (var line in Model.Lines)
+            {
+                <div class="d-flex justify-content-between mb-2 small">
+                    <span>@line.Title <span class="text-muted">x@(line.Quantity)</span></span>
+                    <span>@Store.FormatPrice(line.LineTotal)</span>
+                </div>
+            }
+            <hr />
+            <div class="d-flex justify-content-between mb-2">
+                <span>Subtotal</span>
+                <span>@Store.FormatPrice(Model.Totals.Subtotal)</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+                <span>Shipping</span>
+                <span class="text-success">@(Model.Totals.HasFreeShipping ? "Free" : Store.FormatPrice(Model.Totals.Shipping))</span>
+            </div>
+            <div class="d-flex justify-content-between mt-3">
+                <span class="fw-bold fs-5">Total</span>
+                <span class="fw-bold fs-5 text-primary">@Store.FormatPrice(Model.Totals.Total)</span>
+            </div>
+        </div>
+    </div>
+</div>
