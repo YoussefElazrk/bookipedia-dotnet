@@ -1,5 +1,6 @@
-using Bookipedia.Web.Models.Entities;
-using Bookipedia.Web.Services;
+using Bookipedia.Domain.Catalog;
+using Bookipedia.Domain.Carting;
+using Bookipedia.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Bookipedia.Web.Models.ViewModels;
@@ -12,13 +13,17 @@ public class HomeViewModel
 public class CatalogViewModel
 {
     public IReadOnlyList<Book> Books { get; init; } = Array.Empty<Book>();
+    public IReadOnlyList<CategorySummary> Categories { get; init; } = Array.Empty<CategorySummary>();
     public string? Search { get; init; }
+    public string? Category { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 10;
     public int TotalCount { get; init; }
     public int TotalPages { get; init; } = 1;
 
     public bool IsSearching => !string.IsNullOrWhiteSpace(Search);
+
+    public bool IsFiltered => IsSearching || !string.IsNullOrWhiteSpace(Category);
 
     public int FirstItemNumber => TotalCount == 0 ? 0 : ((Page - 1) * PageSize) + 1;
 

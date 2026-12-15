@@ -1,5 +1,6 @@
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Infrastructure.Data;
+using Bookipedia.Infrastructure.Identity;
+using Bookipedia.Domain.Entities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 

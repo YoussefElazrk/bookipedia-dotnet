@@ -1,4 +1,4 @@
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Infrastructure.Identity;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

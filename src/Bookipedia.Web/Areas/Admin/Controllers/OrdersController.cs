@@ -1,5 +1,5 @@
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Infrastructure.Data;
+using Bookipedia.Domain.Entities;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -44,7 +44,6 @@ public class OrdersController : Controller
             .AsNoTracking()
             .Include(o => o.Items)
             .ThenInclude(i => i.Book)
-            .Include(o => o.User)
             .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
 
         if (order is null)

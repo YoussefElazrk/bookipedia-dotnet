@@ -1,31 +1,24 @@
 using System.Diagnostics;
-using Bookipedia.Web.Data;
+using Bookipedia.Domain.Catalog;
 using Bookipedia.Web.Models;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Bookipedia.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly BookipediaDbContext _db;
+    private readonly ICatalogService _catalog;
 
-    public HomeController(BookipediaDbContext db)
+    public HomeController(ICatalogService catalog)
     {
-        _db = db;
+        _catalog = catalog;
     }
 
     [HttpGet("/")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var bestsellers = await _db.Books
-            .AsNoTracking()
-            .Include(b => b.Category)
-            .Where(b => b.IsBestseller)
-            .OrderBy(b => b.Id)
-            .ToListAsync(cancellationToken);
-
+        var bestsellers = await _catalog.GetBestSellersAsync(cancellationToken);
         return View(new HomeViewModel { Bestsellers = bestsellers });
     }
 

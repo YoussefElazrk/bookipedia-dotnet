@@ -1,21 +1,19 @@
 using System.Security.Claims;
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Domain.Ordering;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Bookipedia.Web.Controllers;
 
 [Authorize]
 public class OrdersController : Controller
 {
-    private readonly BookipediaDbContext _db;
+    private readonly IOrderService _orders;
 
-    public OrdersController(BookipediaDbContext db)
+    public OrdersController(IOrderService orders)
     {
-        _db = db;
+        _orders = orders;
     }
 
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -23,25 +21,14 @@ public class OrdersController : Controller
     [HttpGet("/orders")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var orders = await _db.Orders
-            .AsNoTracking()
-            .Include(o => o.Items)
-            .Where(o => o.UserId == UserId)
-            .OrderByDescending(o => o.PlacedAt)
-            .ToListAsync(cancellationToken);
-
+        var orders = await _orders.GetOrdersAsync(UserId, cancellationToken);
         return View(new OrdersListViewModel { Orders = orders });
     }
 
     [HttpGet("/orders/{id:int}")]
     public async Task<IActionResult> Details(int id, bool placed, CancellationToken cancellationToken)
     {
-        var order = await _db.Orders
-            .AsNoTracking()
-            .Include(o => o.Items)
-            .ThenInclude(i => i.Book)
-            .FirstOrDefaultAsync(o => o.Id == id && o.UserId == UserId, cancellationToken);
-
+        var order = await _orders.GetOrderAsync(UserId, id, cancellationToken);
         if (order is null)
         {
             return NotFound();

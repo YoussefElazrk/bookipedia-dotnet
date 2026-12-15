@@ -1,6 +1,6 @@
 using System.Security.Claims;
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Infrastructure.Data;
+using Bookipedia.Domain.Entities;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

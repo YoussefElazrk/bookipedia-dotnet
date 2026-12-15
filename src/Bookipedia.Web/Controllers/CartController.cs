@@ -1,7 +1,10 @@
 using System.Security.Claims;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Domain;
+using Bookipedia.Domain.Carting;
+using Bookipedia.Domain.Ordering;
+using Bookipedia.Infrastructure.Identity;
+using Bookipedia.Web.Models.Dtos;
 using Bookipedia.Web.Models.ViewModels;
-using Bookipedia.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

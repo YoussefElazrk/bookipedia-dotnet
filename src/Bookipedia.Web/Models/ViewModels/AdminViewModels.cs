@@ -1,4 +1,4 @@
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace Bookipedia.Web.Models.ViewModels;

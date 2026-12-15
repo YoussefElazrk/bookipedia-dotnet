@@ -1,5 +1,6 @@
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Domain.Catalog;
+using Bookipedia.Domain.Entities;
+using Bookipedia.Infrastructure.Data;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,11 +17,13 @@ public class BooksController : Controller
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
 
     private readonly BookipediaDbContext _db;
+    private readonly IAdminCatalogService _admin;
     private readonly IWebHostEnvironment _environment;
 
-    public BooksController(BookipediaDbContext db, IWebHostEnvironment environment)
+    public BooksController(BookipediaDbContext db, IAdminCatalogService admin, IWebHostEnvironment environment)
     {
         _db = db;
+        _admin = admin;
         _environment = environment;
     }
 
@@ -56,61 +59,33 @@ public class BooksController : Controller
 
     [HttpGet("/admin/books/create")]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
-    {
-        var model = new BookFormViewModel
-        {
-            Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken)
-        };
-
-        return View(model);
-    }
+        => View(new BookFormViewModel { Categories = await CategoriesAsync(cancellationToken) });
 
     [HttpPost("/admin/books/create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BookFormViewModel model, CancellationToken cancellationToken)
     {
-        if (await _db.Books.AnyAsync(b => b.Title == model.Title && b.Author == model.Author, cancellationToken))
+        var (coverPath, coverError) = await SaveCoverAsync(model.CoverImage, cancellationToken);
+        if (coverError is not null)
         {
-            ModelState.AddModelError(nameof(model.Title), "A book with that title and author already exists.");
+            ModelState.AddModelError(nameof(model.CoverImage), coverError);
         }
 
         if (!ModelState.IsValid)
         {
-            model.Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken);
+            model.Categories = await CategoriesAsync(cancellationToken);
             return View(model);
         }
 
-        var (path, error) = await SaveCoverAsync(model.CoverImage, cancellationToken);
-        if (error is not null)
+        var result = await _admin.CreateBookAsync(ToWriteModel(model, coverPath), cancellationToken);
+        if (!result.Success)
         {
-            ModelState.AddModelError(nameof(model.CoverImage), error);
-            model.Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken);
+            AddError(result);
+            model.Categories = await CategoriesAsync(cancellationToken);
             return View(model);
         }
 
-        var book = new Book
-        {
-            Title = model.Title.Trim(),
-            Author = model.Author.Trim(),
-            Isbn = model.Isbn,
-            CategoryId = model.CategoryId,
-            Price = model.Price,
-            ListPrice = model.ListPrice,
-            ShortDescription = model.ShortDescription.Trim(),
-            Description = model.Description,
-            Language = model.Language,
-            PageCount = model.PageCount,
-            PublishedOn = model.PublishedOn,
-            Publisher = model.Publisher,
-            CoverImagePath = path,
-            IsBestseller = model.IsBestseller,
-            StockQuantity = model.StockQuantity
-        };
-
-        _db.Books.Add(book);
-        await _db.SaveChangesAsync(cancellationToken);
-
-        TempData["AdminMessage"] = $"\"{book.Title}\" added to the catalogue.";
+        TempData["AdminMessage"] = $"\"{model.Title.Trim()}\" added to the catalogue.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -141,7 +116,7 @@ public class BooksController : Controller
             IsBestseller = book.IsBestseller,
             StockQuantity = book.StockQuantity,
             CoverImagePath = book.CoverImagePath,
-            Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken)
+            Categories = await CategoriesAsync(cancellationToken)
         });
     }
 
@@ -149,52 +124,36 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, BookFormViewModel model, CancellationToken cancellationToken)
     {
-        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
+        var book = await _db.Books.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
         if (book is null)
         {
             return NotFound();
         }
 
+        var (coverPath, coverError) = await SaveCoverAsync(model.CoverImage, cancellationToken);
+        if (coverError is not null)
+        {
+            ModelState.AddModelError(nameof(model.CoverImage), coverError);
+        }
+
         if (!ModelState.IsValid)
         {
-            model.Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken);
+            model.Categories = await CategoriesAsync(cancellationToken);
             model.CoverImagePath = book.CoverImagePath;
             return View(model);
         }
 
-        var (path, error) = await SaveCoverAsync(model.CoverImage, cancellationToken);
-        if (error is not null)
+        var result = await _admin.UpdateBookAsync(id, ToWriteModel(model, coverPath), cancellationToken);
+        if (!result.Success)
         {
-            ModelState.AddModelError(nameof(model.CoverImage), error);
-            model.Categories = await _db.Categories.OrderBy(c => c.Name).ToListAsync(cancellationToken);
+            AddError(result);
+            model.Categories = await CategoriesAsync(cancellationToken);
             model.CoverImagePath = book.CoverImagePath;
             return View(model);
         }
 
-        if (path is not null)
-        {
-            DeleteCoverFile(book.CoverImagePath);
-            book.CoverImagePath = path;
-        }
-
-        book.Title = model.Title.Trim();
-        book.Author = model.Author.Trim();
-        book.Isbn = model.Isbn;
-        book.CategoryId = model.CategoryId;
-        book.Price = model.Price;
-        book.ListPrice = model.ListPrice;
-        book.ShortDescription = model.ShortDescription.Trim();
-        book.Description = model.Description;
-        book.Language = model.Language;
-        book.PageCount = model.PageCount;
-        book.PublishedOn = model.PublishedOn;
-        book.Publisher = model.Publisher;
-        book.IsBestseller = model.IsBestseller;
-        book.StockQuantity = model.StockQuantity;
-
-        await _db.SaveChangesAsync(cancellationToken);
-
-        TempData["AdminMessage"] = $"\"{book.Title}\" updated.";
+        DeleteCoverFile(result.RemovedCoverPath);
+        TempData["AdminMessage"] = $"\"{model.Title.Trim()}\" updated.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -215,24 +174,48 @@ public class BooksController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
     {
-        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-        if (book is null)
+        var result = await _admin.DeleteBookAsync(id, cancellationToken);
+        if (!result.Success)
         {
-            return NotFound();
-        }
-
-        if (await _db.OrderItems.AnyAsync(i => i.BookId == id, cancellationToken))
-        {
-            TempData["AdminError"] = "That book appears on an existing order, so it cannot be deleted. Set its stock to 0 instead.";
+            TempData["AdminError"] = result.Error;
             return RedirectToAction(nameof(Index));
         }
 
-        DeleteCoverFile(book.CoverImagePath);
-        _db.Books.Remove(book);
-        await _db.SaveChangesAsync(cancellationToken);
-
-        TempData["AdminMessage"] = $"\"{book.Title}\" deleted.";
+        DeleteCoverFile(result.RemovedCoverPath);
+        TempData["AdminMessage"] = "Book deleted.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private Task<List<Category>> CategoriesAsync(CancellationToken cancellationToken)
+        => _db.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync(cancellationToken);
+
+    private static BookWriteModel ToWriteModel(BookFormViewModel model, string? coverPath) => new(
+        model.Title,
+        model.Author,
+        model.Isbn,
+        model.CategoryId,
+        model.Price,
+        model.ListPrice,
+        model.ShortDescription,
+        model.Description,
+        model.Language,
+        model.PageCount,
+        model.PublishedOn,
+        model.Publisher,
+        coverPath,
+        model.IsBestseller,
+        model.StockQuantity);
+
+    private void AddError(AdminResult result)
+    {
+        if (string.IsNullOrEmpty(result.Field))
+        {
+            ModelState.AddModelError(string.Empty, result.Error ?? "That change was rejected.");
+            return;
+        }
+
+        // The domain names its fields (Title, CategoryId); the form has the same names.
+        ModelState.AddModelError(result.Field, result.Error!);
     }
 
     /// <summary>Saves an uploaded cover under wwwroot/img/books and returns its public path.</summary>

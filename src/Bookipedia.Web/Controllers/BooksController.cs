@@ -1,5 +1,6 @@
 using System.Security.Claims;
-using Bookipedia.Web.Data;
+using Bookipedia.Domain.Catalog;
+using Bookipedia.Infrastructure.Data;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,69 +11,44 @@ public class BooksController : Controller
 {
     private const int PageSize = 10;
 
+    private readonly ICatalogService _catalog;
     private readonly BookipediaDbContext _db;
 
-    public BooksController(BookipediaDbContext db)
+    public BooksController(ICatalogService catalog, BookipediaDbContext db)
     {
+        _catalog = catalog;
         _db = db;
     }
 
     [HttpGet("/books")]
-    public async Task<IActionResult> Index(string? search, int page = 1, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Index(string? search, string? category, int page = 1, CancellationToken cancellationToken = default)
     {
-        var query = _db.Books.AsNoTracking().Include(b => b.Category).AsQueryable();
-
-        var term = search?.Trim();
-        if (!string.IsNullOrEmpty(term))
-        {
-            var pattern = term.ToLower();
-            query = query.Where(b => b.Title.ToLower().Contains(pattern) || b.Author.ToLower().Contains(pattern));
-        }
-
-        var totalCount = await query.CountAsync(cancellationToken);
-        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
-
-        // The PHP version trusted ?page and produced OFFSET -10 for page 0. Clamp instead.
-        var currentPage = Math.Clamp(page, 1, totalPages);
-
-        var books = await query
-            .OrderBy(b => b.Id)
-            .Skip((currentPage - 1) * PageSize)
-            .Take(PageSize)
-            .ToListAsync(cancellationToken);
+        var result = await _catalog.SearchAsync(new CatalogQuery(search, category, page, PageSize), cancellationToken);
 
         return View(new CatalogViewModel
         {
-            Books = books,
-            Search = term,
-            Page = currentPage,
-            PageSize = PageSize,
-            TotalCount = totalCount,
-            TotalPages = totalPages
+            Books = result.Items,
+            Categories = await _catalog.GetCategoriesAsync(cancellationToken),
+            Search = search?.Trim(),
+            Category = category,
+            Page = result.Page,
+            PageSize = result.PageSize,
+            TotalCount = result.TotalCount,
+            TotalPages = result.TotalPages
         });
     }
 
     [HttpGet("/best-sellers")]
     public async Task<IActionResult> BestSellers(CancellationToken cancellationToken)
     {
-        var books = await _db.Books
-            .AsNoTracking()
-            .Include(b => b.Category)
-            .Where(b => b.IsBestseller)
-            .OrderBy(b => b.Id)
-            .ToListAsync(cancellationToken);
-
+        var books = await _catalog.GetBestSellersAsync(cancellationToken);
         return View(new BestSellersViewModel { Books = books });
     }
 
     [HttpGet("/books/{id:int}")]
     public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
-        var book = await _db.Books
-            .AsNoTracking()
-            .Include(b => b.Category)
-            .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-
+        var book = await _catalog.GetByIdAsync(id, cancellationToken);
         if (book is null)
         {
             return NotFound();

@@ -1,0 +1,129 @@
+/* Bookipedia — responsive layer.
+   bookipedia.css is the desktop Figma design and stays untouched. Everything here
+   adapts it to smaller screens: 1100px for a small laptop or a tablet in landscape,
+   700px for a phone. This file is loaded last, so its rules win. */
+
+/* ------------------------------------------------------------------ tablet / small laptop */
+@media (max-width: 1100px) {
+    .bp-header-inner { gap: 14px; }
+    .bp-nav { gap: 20px; }
+    .bp-nav-link { font-size: 16px; }
+
+    .bp-features { gap: 36px; flex-wrap: wrap; }
+    .bp-home-bs-scroll { gap: 40px; }
+    .bp-books-grid { gap: 30px 40px; justify-content: center; }
+
+    .bp-detail-grid { grid-template-columns: 1fr 1fr; padding: 24px 24px 0; }
+    .bp-tabs, .bp-tab-panel { margin-left: 24px; margin-right: 24px; }
+    .bp-tab-panel { font-size: 20px; line-height: 1.5; }
+
+    .bp-about-values { flex-wrap: wrap; gap: 24px; }
+    .bp-about-p { font-size: 20px; }
+}
+
+/* ------------------------------------------------------------------------------- phone */
+@media (max-width: 700px) {
+    /* Header: the logo and the icons stay on one row, the search box takes the second
+       row, and the nav scrolls sideways instead of being cut off. */
+    .bp-header { height: auto; }
+    .bp-header-inner { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
+    .bp-logo img { width: 132px; height: auto; }
+    .bp-header-actions { margin-left: auto; gap: 16px; height: auto; }
+    .bp-search-form { order: 3; flex: 1 1 100%; max-width: none; }
+    .bp-nav {
+        order: 4;
+        flex: 1 1 100%;
+        height: auto;
+        gap: 18px;
+        overflow-x: auto;
+        padding: 2px 0 6px;
+        scrollbar-width: none;
+    }
+    .bp-nav::-webkit-scrollbar { display: none; }
+    .bp-nav-link { font-size: 15px; height: 32px; }
+
+    /* Hero */
+    .bp-hero-wrap { padding: 0 12px; margin-top: 14px; }
+    .bp-hero { padding: 18px 16px 20px; border-radius: 22px; }
+    .bp-hero h1 { font-size: 30px; line-height: 1.25; }
+    .bp-hero p.lead { font-size: 15px; }
+    .bp-hero-photo { display: none; }
+    .bp-btn-shop { font-size: 16px; padding: 10px 22px; border-radius: 14px; }
+    .bp-btn-shop img { width: 20px; height: 20px; }
+
+    /* Trust cards: the Figma version lays each one out with absolute positions inside a
+       250px box, so the box keeps its width and the column simply stacks. */
+    .bp-features { flex-direction: column; align-items: center; gap: 14px; margin-top: 22px; }
+    .bp-feature { width: 100%; max-width: 340px; }
+
+    /* Section headings */
+    .bp-home-bs-head { padding: 0 16px; }
+    .bp-home-bs-head h2 { font-size: 19px; }
+    .bp-page-title { padding: 0 16px; margin: 20px auto 10px; }
+    .bp-page-title .t1 { font-size: 26px; }
+    .bp-page-title .t2 { display: block; font-size: 14px; margin-top: 4px; }
+
+    /* Shelves and grids: two book cards per row instead of one huge card. */
+    .bp-home-bs-scroll { gap: 16px; padding: 24px 16px 28px; }
+    .bp-books-panel { padding: 24px 0; border-radius: 18px; margin-bottom: 28px; }
+    .bp-books-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 12px; padding: 0 12px; }
+    .bp-book-card { width: 100%; }
+    .bp-bestseller-pill { font-size: 10px; padding: 6px 10px; top: -16px; }
+    .bp-books-deco-feather, .bp-books-deco-sketch { display: none; }
+    .bp-pagination-figma { gap: 16px; margin-top: 16px; }
+    .bp-pagination-figma .bp-pag-btn, .bp-pagination-figma .page-num { width: 72px; }
+
+    /* Category chips */
+    .bp-cat-chips { padding: 0 16px; gap: 8px; }
+    .bp-cat-chip { font-size: 13px; padding: 6px 12px; }
+
+    /* Book detail */
+    .bp-detail-shell { margin: 20px auto 32px; padding: 0 12px; }
+    .bp-detail-card { border-radius: 20px; }
+    .bp-detail-grid { grid-template-columns: 1fr; gap: 18px; padding: 20px 16px 0; }
+    .bp-cover { width: 100%; max-width: 240px; margin: 0 auto; }
+    .bp-cover img { width: 100%; height: auto; }
+    .bp-detail-info h1 { font-size: 22px; }
+    .bp-byline { font-size: 17px; }
+    .bp-price-row { font-size: 20px; }
+    .bp-price-row .off { font-size: 26px; }
+    .bp-detail-actions { gap: 12px; }
+    .bp-qty button { width: 56px; }
+    .bp-btn-add-cart-lg { width: 100%; font-size: 17px; padding: 12px 18px; }
+    .bp-wishlist-toggle { font-size: 16px; }
+    .bp-wish-icon { font-size: 24px; }
+    .bp-tabs { margin: 18px 16px 0; }
+    .bp-tabs-row { gap: 24px; }
+    .bp-tab { font-size: 18px; }
+    .bp-tab-panel { margin: 12px 16px 0; font-size: 16px; line-height: 1.6; }
+    .bp-tab-panel.details { font-size: 15px; }
+
+    /* Cart: the row stacks so the price and the buttons stay reachable. */
+    .bp-cart-wrap { margin: 20px auto 40px; padding: 0 12px; }
+    .bp-cart-row { flex-direction: column; align-items: flex-start !important; gap: 14px; }
+    .bp-cart-product img { width: 64px; height: 92px; }
+    .bp-cart-controls { width: 100%; justify-content: space-between; }
+    .bp-cart-title h2 { font-size: 22px; }
+
+    /* Wishlist, orders, account, about */
+    .bp-wl-grid { grid-template-columns: 1fr; margin: 20px auto 40px; }
+    .bp-auth-wrap { padding: 20px 12px; }
+    .bp-auth-card { padding: 24px 18px; }
+    .bp-profile-card { margin: 20px auto; padding: 20px 16px; }
+    .bp-about-hero-img { padding: 0 12px; }
+    .bp-about-body { padding: 20px 14px 60px; }
+    .bp-about-h1 { font-size: 26px; }
+    .bp-about-section-title { font-size: 22px; }
+    .bp-about-p { font-size: 16px; }
+    .bp-about-values { flex-direction: column; gap: 16px; }
+    .bp-about-value { width: 100%; }
+    .bp-about-value h3 { font-size: 20px; }
+    .bp-about-value p { font-size: 16px; }
+
+    /* Footer */
+    .bp-footer-main { padding: 24px 16px; gap: 22px; }
+
+    /* Admin */
+    .admin-main { padding: 18px 14px 48px; }
+    .admin-bar-inner { padding: 12px 14px; gap: 14px; }
+}

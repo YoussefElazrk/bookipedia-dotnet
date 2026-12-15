@@ -1,5 +1,5 @@
-using Bookipedia.Web.Data;
-using Bookipedia.Web.Models.Entities;
+using Bookipedia.Domain.Catalog;
+using Bookipedia.Infrastructure.Data;
 using Bookipedia.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,10 +12,12 @@ namespace Bookipedia.Web.Areas.Admin.Controllers;
 public class CategoriesController : Controller
 {
     private readonly BookipediaDbContext _db;
+    private readonly IAdminCatalogService _admin;
 
-    public CategoriesController(BookipediaDbContext db)
+    public CategoriesController(BookipediaDbContext db, IAdminCatalogService admin)
     {
         _db = db;
+        _admin = admin;
     }
 
     [HttpGet("/admin/categories")]
@@ -37,20 +39,19 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CategoryFormViewModel model, CancellationToken cancellationToken)
     {
-        if (await _db.Categories.AnyAsync(c => c.Name == model.Name || c.Slug == model.Slug, cancellationToken))
-        {
-            ModelState.AddModelError(string.Empty, "A category with that name or slug already exists.");
-        }
-
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        _db.Categories.Add(new Category { Name = model.Name.Trim(), Slug = model.Slug.Trim() });
-        await _db.SaveChangesAsync(cancellationToken);
+        var result = await _admin.CreateCategoryAsync(model.Name, model.Slug, cancellationToken);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(result.Field ?? string.Empty, result.Error!);
+            return View(model);
+        }
 
-        TempData["AdminMessage"] = $"Category \"{model.Name}\" added.";
+        TempData["AdminMessage"] = $"Category \"{model.Name.Trim()}\" added.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -70,27 +71,19 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, CategoryFormViewModel model, CancellationToken cancellationToken)
     {
-        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-        if (category is null)
-        {
-            return NotFound();
-        }
-
-        if (await _db.Categories.AnyAsync(c => c.Id != id && (c.Name == model.Name || c.Slug == model.Slug), cancellationToken))
-        {
-            ModelState.AddModelError(string.Empty, "Another category already uses that name or slug.");
-        }
-
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        category.Name = model.Name.Trim();
-        category.Slug = model.Slug.Trim();
-        await _db.SaveChangesAsync(cancellationToken);
+        var result = await _admin.UpdateCategoryAsync(id, model.Name, model.Slug, cancellationToken);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(result.Field ?? string.Empty, result.Error!);
+            return View(model);
+        }
 
-        TempData["AdminMessage"] = $"Category \"{category.Name}\" updated.";
+        TempData["AdminMessage"] = $"Category \"{model.Name.Trim()}\" updated.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -98,22 +91,14 @@ public class CategoriesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
-        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-        if (category is null)
+        var result = await _admin.DeleteCategoryAsync(id, cancellationToken);
+        if (!result.Success)
         {
-            return NotFound();
-        }
-
-        if (await _db.Books.AnyAsync(b => b.CategoryId == id, cancellationToken))
-        {
-            TempData["AdminError"] = "Move or delete the books in that category first.";
+            TempData["AdminError"] = result.Error;
             return RedirectToAction(nameof(Index));
         }
 
-        _db.Categories.Remove(category);
-        await _db.SaveChangesAsync(cancellationToken);
-
-        TempData["AdminMessage"] = $"Category \"{category.Name}\" deleted.";
+        TempData["AdminMessage"] = "Category deleted.";
         return RedirectToAction(nameof(Index));
     }
 }

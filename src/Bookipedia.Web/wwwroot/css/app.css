@@ -142,3 +142,42 @@ body.admin-body > main {
 body.bp-body > footer {
     flex: 0 0 auto;
 }
+
+/* ----- Category chips on the catalogue ----- */
+.bp-cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 16px 12px;
+    margin-bottom: 4px;
+}
+
+.bp-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--bp-card-border, #dcdcd2);
+    background: #fff;
+    color: var(--bp-text-2, #333);
+    font-size: 14px;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.bp-cat-chip:hover {
+    border-color: var(--bp-green, #2f7d32);
+    color: var(--bp-green, #2f7d32);
+}
+
+.bp-cat-chip.is-active {
+    background: var(--bp-green, #2f7d32);
+    border-color: var(--bp-green, #2f7d32);
+    color: #fff;
+}
+
+.bp-cat-chip .count {
+    font-size: 12px;
+    opacity: .7;
+}

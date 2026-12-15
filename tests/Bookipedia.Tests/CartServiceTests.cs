@@ -1,5 +1,6 @@
-using Bookipedia.Web;
-using Bookipedia.Web.Services;
+using Bookipedia.Domain;
+using Bookipedia.Domain.Carting;
+using Bookipedia.Infrastructure.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Bookipedia.Tests;

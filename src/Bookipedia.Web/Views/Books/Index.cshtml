@@ -4,6 +4,7 @@
     ViewData["NavKey"] = "all-books";
     ViewData["HtmlClass"] = "bp-all-books-html";
     ViewData["MainClass"] = "bp-ab-main";
+    var activeCategory = Model.Categories.FirstOrDefault(c => c.Category.Slug == Model.Category);
 }
 
 <div id="bpAllBooksHeading" class="bp-page-title">
@@ -11,12 +12,34 @@
     <span class="t2">(showing @Model.FirstItemNumber-@Model.LastItemNumber out of @Model.TotalCount results)</span>
 </div>
 
-@if (Model.IsSearching)
+@if (Model.Categories.Count > 0)
+{
+    <nav class="bp-cat-chips bp-shell" aria-label="Filter by category">
+        <a class="bp-cat-chip @(string.IsNullOrEmpty(Model.Category) ? "is-active" : null)"
+           asp-action="Index" asp-route-search="@Model.Search">All</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="bp-cat-chip @(Model.Category == category.Category.Slug ? "is-active" : null)"
+               asp-action="Index" asp-route-search="@Model.Search" asp-route-category="@category.Category.Slug">
+                @category.Category.Name <span class="count">@category.BookCount</span>
+            </a>
+        }
+    </nav>
+}
+
+@if (Model.IsFiltered)
 {
     <div class="bp-shell" style="padding: 0 16px 8px;">
         <p class="mb-0 text-muted">
-            Results for <strong>@Model.Search</strong>.
-            <a href="@Url.Action("Index", "Books")">Clear search</a>
+            @if (Model.IsSearching)
+            {
+                <text>Results for <strong>@Model.Search</strong>@(activeCategory is null ? "" : $" in {activeCategory.Category.Name}").</text>
+            }
+            else if (activeCategory is not null)
+            {
+                <text>Showing <strong>@activeCategory.Category.Name</strong>.</text>
+            }
+            <a href="@Url.Action("Index", "Books")">Clear filters</a>
         </p>
     </div>
 }
@@ -31,9 +54,22 @@
 
     @if (Model.TotalCount == 0)
     {
-        <div class="text-center py-5">
+        <div class="text-center py-5 px-3">
             <i class="bi bi-search text-muted" style="font-size: 3rem; opacity: .4;"></i>
-            <p class="mt-3 mb-0">No books matched that search.</p>
+            <p class="mt-3 mb-0">
+                @if (Model.IsSearching)
+                {
+                    <text>No books matched "@Model.Search".</text>
+                }
+                else if (activeCategory is not null)
+                {
+                    <text>No books in @activeCategory.Category.Name yet.</text>
+                }
+                else
+                {
+                    <text>The catalogue is empty right now.</text>
+                }
+            </p>
             <a class="btn btn-success mt-3 px-4" href="@Url.Action("Index", "Books")">See the whole catalogue</a>
         </div>
     }
@@ -43,7 +79,7 @@
         <nav class="bp-pagination-figma" aria-label="Pagination">
             @if (Model.HasPrevious)
             {
-                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" aria-label="Previous page">
+                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-category="@Model.Category" aria-label="Previous page">
                     <i class="bi bi-chevron-left"></i>
                 </a>
             }
@@ -58,7 +94,7 @@
 
             @if (Model.HasNext)
             {
-                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" aria-label="Next page">
+                <a class="bp-pag-btn" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-category="@Model.Category" aria-label="Next page">
                     <i class="bi bi-chevron-right"></i>
                 </a>
             }

@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Bookipedia.Web.Services;
+using Bookipedia.Domain.Carting;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Bookipedia.Web.ViewComponents;

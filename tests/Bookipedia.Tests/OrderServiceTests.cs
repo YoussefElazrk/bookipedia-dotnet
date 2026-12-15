@@ -1,6 +1,8 @@
-using Bookipedia.Web;
-using Bookipedia.Web.Models.Entities;
-using Bookipedia.Web.Services;
+using Bookipedia.Domain;
+using Bookipedia.Domain.Carting;
+using Bookipedia.Domain.Entities;
+using Bookipedia.Domain.Ordering;
+using Bookipedia.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 
