@@ -123,3 +123,22 @@
     margin: 0 auto;
     padding: 28px 20px 60px;
 }
+
+/* ----- Sticky footer -----
+   body.bp-body already fills the viewport (min-height: 100vh), but the footer used to
+   sit right after the content, leaving a tall empty band under it on short pages.
+   A flex column with a growing main keeps the footer at the bottom of the viewport. */
+body.bp-body,
+body.admin-body {
+    display: flex;
+    flex-direction: column;
+}
+
+body.bp-body > main,
+body.admin-body > main {
+    flex: 1 0 auto;
+}
+
+body.bp-body > footer {
+    flex: 0 0 auto;
+}

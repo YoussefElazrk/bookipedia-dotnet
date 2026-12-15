@@ -29,7 +29,8 @@ Browse a catalogue, search it, keep a wishlist, fill a cart, and place an order 
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (10.0.4xx). The project targets `net10.0`, so the .NET 8 SDK cannot build it.
+- A Visual Studio that supports .NET 10 (Visual Studio 2026, 18.0 or newer) if you want to use the IDE. Visual Studio 2022 can only target .NET 9 and below; with it, run the project from a terminal instead.
 - Nothing else. No database server, no Node, no Docker.
 
 ## Run it
