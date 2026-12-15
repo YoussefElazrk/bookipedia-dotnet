@@ -1,0 +1,30 @@
+# One command to run Bookipedia without installing the .NET SDK:
+#
+#   docker compose up --build
+#   open http://localhost:8080
+#
+# Everything below can be set from a .env file next to this one, or from your shell.
+
+services:
+  web:
+    build: .
+    image: bookipedia:local
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Data Source=/app/data/bookipedia.db"
+
+      # Optional: creates an admin account on first start. Leave empty to skip it.
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+
+      # API tokens are signed with this key. Set a long random value for anything real;
+      # with it empty the app generates one per start, so tokens die on restart.
+      Jwt__Key: ${JWT_KEY:-}
+      Jwt__AllowEphemeralKey: "true"
+    volumes:
+      - bookipedia-data:/app/data
+
+volumes:
+  bookipedia-data:

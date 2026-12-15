@@ -66,3 +66,56 @@ What the original project did, what the .NET version does instead, and why.
 8. Checkout and orders
 9. Admin
 10. Hardening: validation, 404, tests, README
+
+## 7. After the port: from a straight copy to a portfolio project
+
+The port above reproduced the PHP app in .NET. A second pass turned it into something that
+stands on its own.
+
+### Layers
+
+- `Bookipedia.Domain`: entities, the cart arithmetic (`CartTotals.Calculate`), the service
+  contracts. No EF Core, no ASP.NET, no logging.
+- `Bookipedia.Infrastructure`: `DbContext`, entity configurations, migrations, seed, Identity,
+  and the classes that implement the domain contracts.
+- `Bookipedia.Web`: controllers, views, the admin area, the REST API, the composition root.
+- The migration files moved to Infrastructure and kept their id, so an existing database is
+  still "up to date" and nothing had to be recreated.
+
+### REST API
+
+- `/api/v1` covers books, categories, cart, orders, auth and the admin writes.
+- The API and the pages share `ICatalogService`, `ICartService`, `IOrderService` and
+  `IAdminCatalogService`, so a rule exists once. The duplicate-title check and the
+  "cannot delete a book that sits on an order" rule moved out of the admin controller into
+  `AdminCatalogService` for exactly this reason.
+- OpenAPI document at `/openapi/v1.json`, Swagger UI at `/api/docs`.
+- Bearer tokens for app clients (`POST /api/v1/auth/token`), cookies still work for the
+  browser. API controllers accept either scheme.
+- Errors are RFC 7807 problem documents with the `application/problem+json` media type, and
+  an API request that is not signed in gets `401`, never a redirect to the sign-in page.
+
+### User experience
+
+- `wwwroot/css/responsive.css`: a phone breakpoint for every screen, plus a tablet one. The
+  Figma stylesheet stays untouched.
+- Category chips on the catalogue, and the pagination now keeps the active filter.
+- Empty states finished on the catalogue (no results, empty category), cart, wishlist, orders.
+
+### Delivery
+
+- `.github/workflows/ci.yml` restores, builds and tests on push and pull request, then builds
+  the container image.
+- `Dockerfile` + `docker-compose.yml`: one command to run the app without the SDK, with the
+  database in a volume and the app running as a non-root user.
+- `docs/architecture.md`: the layers explained in plain English, with two request walk-throughs,
+  the order to add a feature in, and the questions an interviewer will ask.
+
+### Bugs fixed on the way
+
+- The status-code-pages middleware re-executed API `401` responses as `POST`, which turned them
+  into `405 Method Not Allowed`. It is now scoped to non-`/api` paths.
+- `CartTotals` rounded the total from unrounded inputs, so a cart could show a subtotal and a
+  total that did not add up. Money now rounds first, then adds.
+- `Microsoft.Bcl.Cryptography` came in transitively at a version with a known advisory; it is
+  pinned to the patched 10.0.16.
